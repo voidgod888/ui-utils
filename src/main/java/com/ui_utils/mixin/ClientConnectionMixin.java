@@ -26,7 +26,9 @@ public class ClientConnectionMixin {
 
         // checks for if packets should be delayed and if the packet is a gui related packet and is added to a list
         if (SharedVariables.delayUIPackets && (packet instanceof ClickSlotC2SPacket || packet instanceof ButtonClickC2SPacket)) {
-            SharedVariables.delayedUIPackets.add(packet);
+            if (SharedVariables.delayedUIPackets.size() < SharedVariables.MAX_DELAYED_PACKETS) {
+                SharedVariables.delayedUIPackets.add(packet);
+            }
             ci.cancel();
         }
 
