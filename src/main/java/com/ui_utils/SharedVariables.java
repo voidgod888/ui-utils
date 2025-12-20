@@ -11,6 +11,8 @@ public class SharedVariables {
     public static boolean delayUIPackets = false;
     public static boolean shouldEditSign = true;
 
+    // Limit to prevent OOM
+    public static final int MAX_DELAYED_PACKETS = 5000;
     public static ArrayList<Packet<?>> delayedUIPackets = new ArrayList<>();
 
     public static Screen storedScreen = null;

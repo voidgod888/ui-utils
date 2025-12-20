@@ -73,14 +73,16 @@ public class UpdateUtils {
     public static void downloadUpdate() {
         MainClient.LOGGER.info("Opening download link...");
         try {
+            String url = "https://ui-utils.com?ref=ingame&cv=" + currentVersion;
+            URI uri = new URI(url);
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(new URI("https://ui-utils.com?ref=ingame&cv=" + currentVersion));
+                Desktop.getDesktop().browse(uri);
             } else {
-                Runtime runtime = Runtime.getRuntime();
-                runtime.exec(new String[]{"xdg-open", "https://ui-utils.com?ref=ingame&cv=" + currentVersion});
+                // Use ProcessBuilder instead of Runtime.exec
+                new ProcessBuilder("xdg-open", url).start();
             }
         } catch (IOException | URISyntaxException e) {
-            MainClient.LOGGER.info(e.getLocalizedMessage(), Level.SEVERE);
+            MainClient.LOGGER.error("Failed to open update link: " + e.getLocalizedMessage());
         }
         MinecraftClient.getInstance().setScreen(new UpdateScreen(Text.empty()));
     }
