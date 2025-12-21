@@ -5,6 +5,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.screen.ScreenHandler;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class SharedVariables {
     public static boolean sendUIPackets = true;
@@ -13,7 +15,7 @@ public class SharedVariables {
 
     // Limit to prevent OOM
     public static final int MAX_DELAYED_PACKETS = 5000;
-    public static ArrayList<Packet<?>> delayedUIPackets = new ArrayList<>();
+    public static List<Packet<?>> delayedUIPackets = Collections.synchronizedList(new ArrayList<>());
 
     public static Screen storedScreen = null;
     public static ScreenHandler storedScreenHandler = null;

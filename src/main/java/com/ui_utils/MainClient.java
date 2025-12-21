@@ -110,13 +110,15 @@ public class MainClient implements ClientModInitializer {
             SharedVariables.delayUIPackets = !SharedVariables.delayUIPackets;
             button.setMessage(Text.of("Delay packets: " + SharedVariables.delayUIPackets));
             if (!SharedVariables.delayUIPackets && !SharedVariables.delayedUIPackets.isEmpty() && mc.getNetworkHandler() != null) {
-                for (Packet<?> packet : SharedVariables.delayedUIPackets) {
-                    mc.getNetworkHandler().sendPacket(packet);
+                synchronized (SharedVariables.delayedUIPackets) {
+                    for (Packet<?> packet : SharedVariables.delayedUIPackets) {
+                        mc.getNetworkHandler().sendPacket(packet);
+                    }
+                    if (mc.player != null) {
+                        mc.player.sendMessage(Text.of("Sent " + SharedVariables.delayedUIPackets.size() + " packets."), false);
+                    }
+                    SharedVariables.delayedUIPackets.clear();
                 }
-                if (mc.player != null) {
-                    mc.player.sendMessage(Text.of("Sent " + SharedVariables.delayedUIPackets.size() + " packets."), false);
-                }
-                SharedVariables.delayedUIPackets.clear();
             }
         }).width(115).position(5, 95).build());
 
@@ -133,15 +135,17 @@ public class MainClient implements ClientModInitializer {
         screen.addDrawableChild(ButtonWidget.builder(Text.of("Disconnect and send packets"), (button) -> {
             // sends all "delayed" gui related packets before disconnecting, use: potential race conditions on non-vanilla servers
             SharedVariables.delayUIPackets = false;
-            if (mc.getNetworkHandler() != null) {
-                for (Packet<?> packet : SharedVariables.delayedUIPackets) {
-                    mc.getNetworkHandler().sendPacket(packet);
+            synchronized (SharedVariables.delayedUIPackets) {
+                if (mc.getNetworkHandler() != null) {
+                    for (Packet<?> packet : SharedVariables.delayedUIPackets) {
+                        mc.getNetworkHandler().sendPacket(packet);
+                    }
+                    mc.getNetworkHandler().getConnection().disconnect(Text.of("Disconnecting (UI-UTILS)"));
+                } else {
+                    LOGGER.warn("Minecraft network handler (mc.getNetworkHandler()) is null while client is disconnecting.");
                 }
-                mc.getNetworkHandler().getConnection().disconnect(Text.of("Disconnecting (UI-UTILS)"));
-            } else {
-                LOGGER.warn("Minecraft network handler (mc.getNetworkHandler()) is null while client is disconnecting.");
+                SharedVariables.delayedUIPackets.clear();
             }
-            SharedVariables.delayedUIPackets.clear();
         }).width(160).position(5, 155).build());
 
         // register "fabricate packet" button in all HandledScreens
