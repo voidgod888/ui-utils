@@ -44,6 +44,8 @@ public class MainClient implements ClientModInitializer {
 
     public static Logger LOGGER = LoggerFactory.getLogger("ui-utils");
     public static MinecraftClient mc = MinecraftClient.getInstance();
+    public static final int MAX_PACKET_SEND_COUNT = 1000;
+
     @Override
     public void onInitializeClient() {
         UpdateUtils.checkForUpdates();
@@ -265,6 +267,17 @@ public class MainClient implements ClientModInitializer {
                         SlotActionType action = MainClient.stringToSlotActionType(actionField.getSelectedItem().toString());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
 
+                        if (timesToSend <= 0 || timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Invalid count! Max: " + MAX_PACKET_SEND_COUNT);
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
+
                         if (action != null) {
                             ClickSlotC2SPacket packet = new ClickSlotC2SPacket(syncId, revision, slot, button0, action, new Int2ObjectArrayMap<>(), ItemStackHash.EMPTY);
                             try {
@@ -390,6 +403,17 @@ public class MainClient implements ClientModInitializer {
                         int syncId = Integer.parseInt(syncIdField.getText());
                         int buttonId = Integer.parseInt(buttonIdField.getText());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
+
+                        if (timesToSend <= 0 || timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Invalid count! Max: " + MAX_PACKET_SEND_COUNT);
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
 
                         ButtonClickC2SPacket packet = new ButtonClickC2SPacket(syncId, buttonId);
                         try {
