@@ -493,6 +493,31 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) {
+            return false;
+        }
+
+        int i = 0;
+        char firstChar = string.charAt(0);
+        if (firstChar == '-' || firstChar == '+') {
+            if (string.length() == 1) {
+                return false;
+            }
+            i = 1;
+        }
+
+        for (; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+
+        // Check for potential overflow or underflow
+        if (string.length() > 11) {
+            return false;
+        }
+
         try {
             Integer.parseInt(string);
             return true;
