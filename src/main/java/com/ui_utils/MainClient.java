@@ -70,11 +70,29 @@ public class MainClient implements ClientModInitializer {
         }
     }
 
+    private static int lastSyncId = Integer.MIN_VALUE;
+    private static int lastRevision = Integer.MIN_VALUE;
+    private static String syncIdText = "";
+    private static String revisionText = "";
+
     @SuppressWarnings("all")
     public static void createText(MinecraftClient mc, DrawContext context, TextRenderer textRenderer) {
         // display the current gui's sync id, revision
-        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, Color.WHITE.getRGB(), false);
-        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, Color.WHITE.getRGB(), false);
+        int currentSyncId = mc.player.currentScreenHandler.syncId;
+        int currentRevision = mc.player.currentScreenHandler.getRevision();
+
+        if (currentSyncId != lastSyncId) {
+            lastSyncId = currentSyncId;
+            syncIdText = "Sync Id: " + currentSyncId;
+        }
+
+        if (currentRevision != lastRevision) {
+            lastRevision = currentRevision;
+            revisionText = "Revision: " + currentRevision;
+        }
+
+        context.drawText(textRenderer, syncIdText, 200, 5, 0xFFFFFFFF, false);
+        context.drawText(textRenderer, revisionText, 200, 35, 0xFFFFFFFF, false);
     }
 
     // bro are you ever going to clean this up?
