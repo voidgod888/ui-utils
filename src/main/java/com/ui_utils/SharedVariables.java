@@ -13,6 +13,8 @@ public class SharedVariables {
 
     // Limit to prevent OOM
     public static final int MAX_DELAYED_PACKETS = 5000;
+    // Limit to prevent client freeze/DoS
+    public static final int MAX_PACKET_SEND_COUNT = 100;
     public static ArrayList<Packet<?>> delayedUIPackets = new ArrayList<>();
 
     public static Screen storedScreen = null;
