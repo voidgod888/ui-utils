@@ -265,6 +265,17 @@ public class MainClient implements ClientModInitializer {
                         SlotActionType action = MainClient.stringToSlotActionType(actionField.getSelectedItem().toString());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
 
+                        if (timesToSend > SharedVariables.MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Max packet count is " + SharedVariables.MAX_PACKET_SEND_COUNT + "!");
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
+
                         if (action != null) {
                             ClickSlotC2SPacket packet = new ClickSlotC2SPacket(syncId, revision, slot, button0, action, new Int2ObjectArrayMap<>(), ItemStackHash.EMPTY);
                             try {
@@ -391,6 +402,17 @@ public class MainClient implements ClientModInitializer {
                         int buttonId = Integer.parseInt(buttonIdField.getText());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
 
+                        if (timesToSend > SharedVariables.MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Max packet count is " + SharedVariables.MAX_PACKET_SEND_COUNT + "!");
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
+
                         ButtonClickC2SPacket packet = new ButtonClickC2SPacket(syncId, buttonId);
                         try {
                             Runnable toRun = getFabricatePacketRunnable(mc, delayBox.isSelected(), packet);
@@ -493,11 +515,14 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) return false;
+        // Check for optional minus sign followed by digits
+        if (!string.matches("-?\\d+")) return false;
         try {
             Integer.parseInt(string);
             return true;
-        } catch (Exception e) {
-            return false;
+        } catch (NumberFormatException e) {
+            return false; // Overflow or other issue
         }
     }
 
