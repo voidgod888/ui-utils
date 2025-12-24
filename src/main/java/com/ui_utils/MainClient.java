@@ -492,13 +492,56 @@ public class MainClient implements ClientModInitializer {
         return toRun;
     }
 
+    /**
+     * Checks if a string is a valid integer within the integer range.
+     * <p>
+     * Optimized to avoid exception handling overhead.
+     * </p>
+     * @param string The string to check
+     * @return true if the string is a valid integer
+     */
     public static boolean isInteger(String string) {
-        try {
-            Integer.parseInt(string);
-            return true;
-        } catch (Exception e) {
+        if (string == null || string.isEmpty()) {
             return false;
         }
+        int length = string.length();
+        int i = 0;
+        boolean negative = false;
+        char firstChar = string.charAt(0);
+        if (firstChar == '-') {
+            if (length == 1) {
+                return false;
+            }
+            i = 1;
+            negative = true;
+        } else if (firstChar == '+') {
+            if (length == 1) {
+                return false;
+            }
+            i = 1;
+        }
+
+        long result = 0;
+        for (; i < length; i++) {
+            char c = string.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+            int digit = c - '0';
+
+            result = result * 10 + digit;
+
+            if (negative) {
+                if (-result < Integer.MIN_VALUE) {
+                    return false;
+                }
+            } else {
+                if (result > Integer.MAX_VALUE) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static SlotActionType stringToSlotActionType(String string) {
