@@ -493,6 +493,26 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) return false;
+        int length = string.length();
+        int i = 0;
+        if (string.charAt(0) == '-' || string.charAt(0) == '+') {
+            if (length == 1) return false;
+            i = 1;
+        }
+        // Check for non-digit characters
+        for (int j = i; j < length; j++) {
+            char c = string.charAt(j);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        // Optimization: if it's definitely within integer range (less than 10 digits), return true
+        // 2147483647 is 10 digits.
+        if (length - i < 10) {
+            return true;
+        }
+        // Fallback for edge cases (10+ digits) to handle overflow correctly
         try {
             Integer.parseInt(string);
             return true;
