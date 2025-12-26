@@ -493,6 +493,29 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) {
+            return false;
+        }
+        int i = 0;
+        if (string.charAt(0) == '-' || string.charAt(0) == '+') {
+            if (string.length() == 1) {
+                return false;
+            }
+            i = 1;
+        }
+        for (; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+
+        // Optimization: Check length to safe-guard against exception overhead for obvious integers.
+        // Strings < 10 chars always fit in Integer (MAX_VALUE is 10 digits).
+        int len = string.length();
+        if (len < 10) return true;
+        if (len == 10 && (string.charAt(0) == '-' || string.charAt(0) == '+')) return true;
+
         try {
             Integer.parseInt(string);
             return true;
