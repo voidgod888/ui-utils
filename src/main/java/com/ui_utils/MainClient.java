@@ -40,6 +40,12 @@ public class MainClient implements ClientModInitializer {
     public static Font monospace;
     public static Color darkWhite;
 
+    private static int lastSyncId = Integer.MIN_VALUE;
+    private static int lastRevision = Integer.MIN_VALUE;
+    private static String cachedSyncIdText = "";
+    private static String cachedRevisionText = "";
+    private static final int WHITE_RGB = Color.WHITE.getRGB();
+
     public static KeyBinding restoreScreenKey;
 
     public static Logger LOGGER = LoggerFactory.getLogger("ui-utils");
@@ -73,8 +79,21 @@ public class MainClient implements ClientModInitializer {
     @SuppressWarnings("all")
     public static void createText(MinecraftClient mc, DrawContext context, TextRenderer textRenderer) {
         // display the current gui's sync id, revision
-        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, Color.WHITE.getRGB(), false);
-        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, Color.WHITE.getRGB(), false);
+        int currentSyncId = mc.player.currentScreenHandler.syncId;
+        int currentRevision = mc.player.currentScreenHandler.getRevision();
+
+        if (currentSyncId != lastSyncId) {
+            lastSyncId = currentSyncId;
+            cachedSyncIdText = "Sync Id: " + currentSyncId;
+        }
+
+        if (currentRevision != lastRevision) {
+            lastRevision = currentRevision;
+            cachedRevisionText = "Revision: " + currentRevision;
+        }
+
+        context.drawText(textRenderer, cachedSyncIdText, 200, 5, WHITE_RGB, false);
+        context.drawText(textRenderer, cachedRevisionText, 200, 35, WHITE_RGB, false);
     }
 
     // bro are you ever going to clean this up?
