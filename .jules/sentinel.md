@@ -1,4 +1,4 @@
-## 2025-05-25 - Resource Exhaustion via Unbounded Packet Queue
-**Vulnerability:** The `delayedUIPackets` list in `SharedVariables` grows indefinitely when packet delaying is enabled, potentially leading to OutOfMemoryError.
-**Learning:** Even client-side mods need to manage resource usage to prevent self-inflicted DoS, especially when buffering user actions.
-**Prevention:** Implement hard limits on buffer sizes.
+## 2024-05-24 - [DoS Prevention in Loop Constructs]
+**Vulnerability:** User-controlled input (`timesToSend`) was used directly as the upper bound for a loop that generates and sends packets.
+**Learning:** Swing Event Dispatch Thread (EDT) operations that run in loops based on user input can freeze the UI and cause Denial of Service (Self-DoS) if unbounded.
+**Prevention:** Enforce strict upper bounds (constants) on all user-input-driven loops. Use `MAX_PACKET_SEND_COUNT` pattern for any repeated actions.
