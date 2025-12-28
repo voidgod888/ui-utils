@@ -70,11 +70,32 @@ public class MainClient implements ClientModInitializer {
         }
     }
 
+    // Cached values to prevent object allocation every frame
+    private static int lastSyncId = Integer.MIN_VALUE;
+    private static int lastRevision = Integer.MIN_VALUE;
+    private static String cachedSyncIdText = "";
+    private static String cachedRevisionText = "";
+    private static final int TEXT_COLOR = Color.WHITE.getRGB();
+
     @SuppressWarnings("all")
     public static void createText(MinecraftClient mc, DrawContext context, TextRenderer textRenderer) {
         // display the current gui's sync id, revision
-        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, Color.WHITE.getRGB(), false);
-        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, Color.WHITE.getRGB(), false);
+        if (mc.player != null && mc.player.currentScreenHandler != null) {
+            int currentSyncId = mc.player.currentScreenHandler.syncId;
+            if (currentSyncId != lastSyncId) {
+                lastSyncId = currentSyncId;
+                cachedSyncIdText = "Sync Id: " + currentSyncId;
+            }
+
+            int currentRevision = mc.player.currentScreenHandler.getRevision();
+            if (currentRevision != lastRevision) {
+                lastRevision = currentRevision;
+                cachedRevisionText = "Revision: " + currentRevision;
+            }
+
+            context.drawText(textRenderer, cachedSyncIdText, 200, 5, TEXT_COLOR, false);
+            context.drawText(textRenderer, cachedRevisionText, 200, 35, TEXT_COLOR, false);
+        }
     }
 
     // bro are you ever going to clean this up?
@@ -493,10 +514,34 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) {
+            return false;
+        }
+        int length = string.length();
+        // Integer.MAX_VALUE is 2147483647 (10 digits), negative is 11 chars
+        if (length > 11) {
+            return false;
+        }
+
+        int i = 0;
+        if (string.charAt(0) == '-' || string.charAt(0) == '+') {
+            if (length == 1) {
+                return false;
+            }
+            i = 1;
+        }
+
+        for (; i < length; i++) {
+            char c = string.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+
         try {
             Integer.parseInt(string);
             return true;
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             return false;
         }
     }
