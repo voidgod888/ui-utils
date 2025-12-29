@@ -40,6 +40,8 @@ public class MainClient implements ClientModInitializer {
     public static Font monospace;
     public static Color darkWhite;
 
+    public static final int MAX_PACKET_SEND_COUNT = 1000;
+
     public static KeyBinding restoreScreenKey;
 
     public static Logger LOGGER = LoggerFactory.getLogger("ui-utils");
@@ -265,6 +267,17 @@ public class MainClient implements ClientModInitializer {
                         SlotActionType action = MainClient.stringToSlotActionType(actionField.getSelectedItem().toString());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
 
+                        if (timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Max packet count is " + MAX_PACKET_SEND_COUNT);
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
+
                         if (action != null) {
                             ClickSlotC2SPacket packet = new ClickSlotC2SPacket(syncId, revision, slot, button0, action, new Int2ObjectArrayMap<>(), ItemStackHash.EMPTY);
                             try {
@@ -390,6 +403,17 @@ public class MainClient implements ClientModInitializer {
                         int syncId = Integer.parseInt(syncIdField.getText());
                         int buttonId = Integer.parseInt(buttonIdField.getText());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
+
+                        if (timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Max packet count is " + MAX_PACKET_SEND_COUNT);
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
 
                         ButtonClickC2SPacket packet = new ButtonClickC2SPacket(syncId, buttonId);
                         try {

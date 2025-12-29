@@ -1,4 +1,4 @@
-## 2025-05-25 - Resource Exhaustion via Unbounded Packet Queue
-**Vulnerability:** The `delayedUIPackets` list in `SharedVariables` grows indefinitely when packet delaying is enabled, potentially leading to OutOfMemoryError.
-**Learning:** Even client-side mods need to manage resource usage to prevent self-inflicted DoS, especially when buffering user actions.
-**Prevention:** Implement hard limits on buffer sizes.
+## 2024-05-23 - Packet Flooding Protection
+**Vulnerability:** User input for "Times to send" in packet fabrication tools was unbounded, allowing users to enter `Integer.MAX_VALUE`. This loop runs on the Swing Event Dispatch Thread (or similar UI thread), leading to a complete client freeze (Self-DoS) and potentially flooding the server with millions of packets if the connection stays open.
+**Learning:** Client-side debug tools must enforce sane limits on "stress test" features. Even if the user *wants* to spam, the tool should prevent accidental self-destruction or malicious server flooding. Swing UI logic running synchronously with packet sending loops is a critical performance and stability risk.
+**Prevention:** Implement hard limits (`MAX_PACKET_SEND_COUNT`) for any user-inputted loop counters.
