@@ -73,8 +73,8 @@ public class MainClient implements ClientModInitializer {
     @SuppressWarnings("all")
     public static void createText(MinecraftClient mc, DrawContext context, TextRenderer textRenderer) {
         // display the current gui's sync id, revision
-        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, Color.WHITE.getRGB(), false);
-        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, Color.WHITE.getRGB(), false);
+        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, -1, false);
+        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, -1, false);
     }
 
     // bro are you ever going to clean this up?
@@ -493,6 +493,33 @@ public class MainClient implements ClientModInitializer {
     }
 
     public static boolean isInteger(String string) {
+        if (string == null || string.isEmpty()) {
+            return false;
+        }
+        int length = string.length();
+        // Optimization: numbers with less than 10 digits fit in integer
+        if (length < 10) {
+            int i = 0;
+            if (string.charAt(0) == '-') {
+                if (length == 1) {
+                    return false;
+                }
+                i = 1;
+            } else if (string.charAt(0) == '+') {
+                if (length == 1) {
+                    return false;
+                }
+                i = 1;
+            }
+            for (; i < length; i++) {
+                char c = string.charAt(i);
+                if (c < '0' || c > '9') {
+                    return false;
+                }
+            }
+            return true;
+        }
+        // Fallback to exception for large numbers to handle overflow correctly
         try {
             Integer.parseInt(string);
             return true;
