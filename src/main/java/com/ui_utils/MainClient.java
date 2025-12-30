@@ -37,6 +37,7 @@ import java.util.TimerTask;
 import java.util.Vector;
 
 public class MainClient implements ClientModInitializer {
+    public static final int MAX_PACKET_SEND_COUNT = 1000;
     public static Font monospace;
     public static Color darkWhite;
 
@@ -254,8 +255,8 @@ public class MainClient implements ClientModInitializer {
                     if (
                             MainClient.isInteger(syncIdField.getText()) &&
                                     MainClient.isInteger(revisionField.getText()) &&
-                                    MainClient.isInteger(slotField.getText()) &&
-                                    MainClient.isInteger(buttonField.getText()) &&
+                                    MainClient.isShort(slotField.getText()) &&
+                                    MainClient.isByte(buttonField.getText()) &&
                                     MainClient.isInteger(timesToSendField.getText()) &&
                                     actionField.getSelectedItem() != null) {
                         int syncId = Integer.parseInt(syncIdField.getText());
@@ -264,6 +265,17 @@ public class MainClient implements ClientModInitializer {
                         byte button0 = Byte.parseByte(buttonField.getText());
                         SlotActionType action = MainClient.stringToSlotActionType(actionField.getSelectedItem().toString());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
+
+                        if (timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Too many packets! (Max " + MAX_PACKET_SEND_COUNT + ")");
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
 
                         if (action != null) {
                             ClickSlotC2SPacket packet = new ClickSlotC2SPacket(syncId, revision, slot, button0, action, new Int2ObjectArrayMap<>(), ItemStackHash.EMPTY);
@@ -391,6 +403,17 @@ public class MainClient implements ClientModInitializer {
                         int buttonId = Integer.parseInt(buttonIdField.getText());
                         int timesToSend = Integer.parseInt(timesToSendField.getText());
 
+                        if (timesToSend > MAX_PACKET_SEND_COUNT) {
+                            statusLabel.setVisible(true);
+                            statusLabel.setForeground(Color.RED.darker());
+                            statusLabel.setText("Too many packets! (Max " + MAX_PACKET_SEND_COUNT + ")");
+                            MainClient.queueTask(() -> {
+                                statusLabel.setVisible(false);
+                                statusLabel.setText("");
+                            }, 1500L);
+                            return;
+                        }
+
                         ButtonClickC2SPacket packet = new ButtonClickC2SPacket(syncId, buttonId);
                         try {
                             Runnable toRun = getFabricatePacketRunnable(mc, delayBox.isSelected(), packet);
@@ -495,6 +518,24 @@ public class MainClient implements ClientModInitializer {
     public static boolean isInteger(String string) {
         try {
             Integer.parseInt(string);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isShort(String string) {
+        try {
+            Short.parseShort(string);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean isByte(String string) {
+        try {
+            Byte.parseByte(string);
             return true;
         } catch (Exception e) {
             return false;
