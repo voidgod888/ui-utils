@@ -44,6 +44,14 @@ public class MainClient implements ClientModInitializer {
 
     public static Logger LOGGER = LoggerFactory.getLogger("ui-utils");
     public static MinecraftClient mc = MinecraftClient.getInstance();
+
+    // Cache variables for createText optimization
+    private static int cachedSyncId = -1;
+    private static String cachedSyncIdText = "Sync Id: -1";
+    private static int cachedRevision = -1;
+    private static String cachedRevisionText = "Revision: -1";
+    private static final int TEXT_COLOR = -1; // Color.WHITE.getRGB()
+
     @Override
     public void onInitializeClient() {
         UpdateUtils.checkForUpdates();
@@ -72,9 +80,25 @@ public class MainClient implements ClientModInitializer {
 
     @SuppressWarnings("all")
     public static void createText(MinecraftClient mc, DrawContext context, TextRenderer textRenderer) {
+        if (mc.player == null) return;
+
         // display the current gui's sync id, revision
-        context.drawText(textRenderer, "Sync Id: " + mc.player.currentScreenHandler.syncId, 200, 5, Color.WHITE.getRGB(), false);
-        context.drawText(textRenderer, "Revision: " + mc.player.currentScreenHandler.getRevision(), 200, 35, Color.WHITE.getRGB(), false);
+        // Optimized to avoid string concatenation and object allocation every frame
+        int currentSyncId = mc.player.currentScreenHandler.syncId;
+        int currentRevision = mc.player.currentScreenHandler.getRevision();
+
+        if (currentSyncId != cachedSyncId) {
+            cachedSyncId = currentSyncId;
+            cachedSyncIdText = "Sync Id: " + currentSyncId;
+        }
+
+        if (currentRevision != cachedRevision) {
+            cachedRevision = currentRevision;
+            cachedRevisionText = "Revision: " + currentRevision;
+        }
+
+        context.drawText(textRenderer, cachedSyncIdText, 200, 5, TEXT_COLOR, false);
+        context.drawText(textRenderer, cachedRevisionText, 200, 35, TEXT_COLOR, false);
     }
 
     // bro are you ever going to clean this up?
